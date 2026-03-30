@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Smart Team Splitter</title>
+
+      <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+    :root {
+      --bg-color: #05050a;
+      --surface-1: #0e0e1a;
+      --surface-2: #13131f;
+      --border-color: rgba(255,255,255,0.06);
+      --primary-grad: linear-gradient(135deg, #6c63ff, #3b82f6);
+      --glow-color: rgba(108, 99, 255, 0.35);
+      --text-primary: #f0f0ff;
+      --text-secondary: #8888aa;
+    }
+
+    ::selection { background: rgba(108,99,255,0.4); }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', sans-serif;
+      background: var(--bg-color);
+      color: var(--text-primary);
+      display: flex;
+      min-height: 100vh;
+    }
+
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: var(--bg-color); }
+    ::-webkit-scrollbar-thumb { background: #6c63ff; border-radius: 10px; }
+    ::-webkit-scrollbar-thumb:hover { background: #3b82f6; }
+
+    h1, h2, h3, h4, .large-stat { margin-top: 0; letter-spacing: -0.5px; }
+
+    a { text-decoration: none; }
+
+    /* Sidebar */
+    .sidebar {
+      width: 260px;
+      background: #070710;
+      border-right: 1px solid var(--border-color);
+      height: 100vh;
+      padding: 30px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      position: relative;
+    }
+    
+    .sidebar::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+      background: linear-gradient(180deg, rgba(108,99,255,0.05) 0%, transparent 100%);
+      pointer-events: none;
+    }
+
+    @keyframes pulseGlow {
+      0% { text-shadow: 0 0 10px rgba(108,99,255,0.2); }
+      50% { text-shadow: 0 0 20px rgba(108,99,255,0.6); }
+      100% { text-shadow: 0 0 10px rgba(108,99,255,0.2); }
+    }
+
+    .sidebar h2 {
+      font-size: 28px;
+      font-weight: 700;
+      background: var(--primary-grad);
+      -webkit-background-clip: text;
+      color: transparent;
+      margin-bottom: 40px;
+      animation: pulseGlow 3s infinite;
+      display: inline-block;
+      padding-left: 10px;
+    }
+
+    .sidebar a {
+      display: flex;
+      align-items: center;
+      color: var(--text-secondary);
+      font-weight: 500;
+      padding: 12px 18px;
+      margin-bottom: 8px;
+      border-radius: 20px;
+      border-left: 3px solid transparent;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+    }
+
+    .sidebar a::before {
+      content: ''; display: inline-block; width: 6px; height: 6px; border-radius: 50%;
+      background: #444466; margin-right: 12px; transition: all 0.3s;
+    }
+
+    .sidebar a:hover, .sidebar a.active {
+      background: rgba(108,99,255,0.15);
+      color: var(--text-primary);
+      border-left: 3px solid #6c63ff;
+    }
+
+    .sidebar a:hover::before, .sidebar a.active::before { background: #6c63ff; box-shadow: 0 0 8px #6c63ff; }
+    .sidebar a.active { box-shadow: inset 20px 0 30px -20px rgba(108,99,255,0.3); }
+
+    @keyframes pageLoad { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+
+    .main { flex: 1; padding: 40px; max-width: 1200px; margin: 0 auto; }
+
+    /* Stagger fade in */
+    .main > div, .main > h1, .main > button, .main > .cards > .card {
+      opacity: 0; animation: pageLoad 0.5s ease-out forwards;
+    }
+    .main > *:nth-child(1) { animation-delay: 0.1s; }
+    .main > *:nth-child(2) { animation-delay: 0.2s; }
+    .main > *:nth-child(3) { animation-delay: 0.3s; }
+    .main > *:nth-child(4) { animation-delay: 0.4s; }
+    .main > *:nth-child(5) { animation-delay: 0.5s; }
+    
+    .card, .recent, .form-box, .result, .table-box, .header, .box, .controls-box, .health-box, .role-section .cards {
+      background: var(--surface-1);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 24px;
+      position: relative;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      overflow: hidden;
+    }
+
+    .card::before, .recent::before, .form-box::before, .table-box::before, .header::before, .box::before, .controls-box::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 100%;
+      background: linear-gradient(180deg, rgba(255,255,255,0.03) 0%, transparent 100%);
+      pointer-events: none;
+    }
+
+    .card:hover, .recent:hover, .form-box:hover, .table-box:hover, .box:hover, .header:hover, .controls-box:hover {
+      transform: translateY(-4px);
+      border: 1px solid rgba(108,99,255,0.4);
+      box-shadow: 0 8px 32px rgba(108,99,255,0.2);
+    }
+
+    button {
+      background: var(--primary-grad);
+      border: none;
+      border-radius: 10px;
+      padding: 12px 28px;
+      color: #ffffff;
+      font-family: inherit;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+      box-shadow: 0 4px 20px rgba(108,99,255,0.4);
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    button:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 8px 30px rgba(108,99,255,0.6);
+    }
+
+    button:active { transform: scale(0.97); }
+
+    @keyframes shimmerSweep { 0% { transform: translateX(-100%); } 100% { transform: translateX(200%); } }
+
+    button::after {
+      content: ''; position: absolute; top: 0; left: 0; bottom: 0; width: 50%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+      transform: translateX(-100%);
+    }
+
+    button:hover::after { animation: shimmerSweep 1s ease-in-out forwards; }
+
+    h1 { font-size: 32px; font-weight: 700; position: relative; display: inline-block; margin-bottom: 30px; }
+    h1::after { content: ''; position: absolute; bottom: -4px; left: 0; width: 40%; height: 3px; background: var(--primary-grad); border-radius: 2px; }
+
+    .guide {
+      display: flex; align-items: center; gap: 20px;
+      background: rgba(108,99,255,0.08); border: 1px solid rgba(108,99,255,0.2);
+      border-radius: 16px; padding: 24px; backdrop-filter: blur(10px); margin-bottom: 35px;
+    }
+    .guide img { border-radius: 50%; box-shadow: 0 0 15px rgba(108,99,255,0.4); border: 2px solid rgba(108,99,255,0.6); }
+    .guide b { font-size: 18px; color: var(--text-primary); }
+    .guide p { color: var(--text-secondary); margin: 5px 0 0; }
+
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 24px; }
+    .card { padding: 24px; display: flex; flex-direction: column; justify-content: center; box-shadow: inset 0 20px 40px -20px rgba(108,99,255,0.05); }
+    .cards .card:nth-child(1) { animation-delay: 0.25s; }
+    .cards .card:nth-child(2) { animation-delay: 0.35s; }
+    .cards .card:nth-child(3) { animation-delay: 0.45s; }
+    .cards .card:nth-child(4) { animation-delay: 0.55s; }
+    .card p { color: var(--text-secondary); font-size: 14px; text-transform: uppercase; letter-spacing: 1px; font-weight: 600; margin: 0 0 10px 0; }
+    .card h2 { font-size: 48px; margin: 0; -webkit-background-clip: text; color: transparent; background-image: var(--primary-grad); display: inline-block; }
+
+    #total { background-image: linear-gradient(135deg, #a855f7, #6366f1); }
+    #available { background-image: linear-gradient(135deg, #22c55e, #16a34a); }
+    #busy { background-image: linear-gradient(135deg, #ef4444, #dc2626); }
+    #top { background-image: linear-gradient(135deg, #f59e0b, #d97706); }
+    #top::before { content: '👑 '; font-size: 24px; vertical-align: middle; margin-right: 5px; -webkit-text-fill-color: initial; }
+
+    .recent { margin-top: 35px; border-left: 4px solid #6c63ff; background: rgba(19, 19, 31, 0.8); padding: 24px; border-radius: 16px; border: 1px solid var(--border-color); }
+    .recent h3 { font-size: 18px; margin-bottom: 12px; }
+    .recent p { color: var(--text-secondary); line-height: 1.6; font-weight: 500; color: #fff; } /* Using lighter color to highlight keywords implicitly */
+  </style>
+</head>
+
+<body>
+
+  <div class="sidebar">
+    <h2>Smart Splitter</h2>
+    <a href="index.html">Dashboard</a>
+    <a href="employees.html">Employees</a>
+    <a href="project.html">Create Project</a>
+    <a href="team.html">Team</a>
+    <a href="simulation.html">Simulation</a>
+  </div>
+
+  <div class="main">
+    <h1>Dashboard</h1>
+
+    <div class="guide">
+      <img src="https://cdn-icons-png.flaticon.com/512/4140/4140048.png" width="50">
+      <div>
+        <b>Assistant</b>
+        <p>Build smart teams and optimize performance effortlessly.</p>
+      </div>
+    </div>
+
+    <div class="cards">
+      <div class="card">
+        <p>Total Employees</p>
+        <h2 id="total">0</h2>
+      </div>
+
+      <div class="card">
+        <p>Available</p>
+        <h2 id="available">0</h2>
+      </div>
+
+      <div class="card">
+        <p>Busy</p>
+        <h2 id="busy">0</h2>
+      </div>
+
+      <div class="card">
+        <p>Top Performer</p>
+        <h2 id="top">-</h2>
+      </div>
+    </div>
+
+    <div class="recent">
+      <h3>Quick Insights</h3>
+      <p id="insight">Loading...</p>
+    </div>
+
+  </div>
+
+  <script>
+    async function loadDashboard() {
+      try {
+        const res = await fetch("http://localhost:5000/employees");
+        const data = await res.json();
+
+        document.getElementById("total").innerText = data.length;
+
+        const available = data.filter(e => e.availability === "Available");
+        document.getElementById("available").innerText = available.length;
+
+        const busy = data.filter(e => e.availability === "Busy");
+        document.getElementById("busy").innerText = busy.length;
+
+        const top = [...data].sort((a, b) => b.rating - a.rating)[0];
+        document.getElementById("top").innerText = top.name;
+
+        document.getElementById("insight").innerText =
+          `${available.length} employees ready. Top performer: ${top.name}.`;
+
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    loadDashboard();
+  </script>
+
+</body>
+</html>

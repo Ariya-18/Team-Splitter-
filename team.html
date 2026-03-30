@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Team Result</title>
+
+      <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+    :root {
+      --bg-color: #05050a;
+      --surface-1: #0e0e1a;
+      --surface-2: #13131f;
+      --border-color: rgba(255,255,255,0.06);
+      --primary-grad: linear-gradient(135deg, #6c63ff, #3b82f6);
+      --glow-color: rgba(108, 99, 255, 0.35);
+      --text-primary: #f0f0ff;
+      --text-secondary: #8888aa;
+    }
+
+    ::selection { background: rgba(108,99,255,0.4); }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', sans-serif;
+      background: var(--bg-color);
+      color: var(--text-primary);
+      display: flex;
+      min-height: 100vh;
+    }
+
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: var(--bg-color); }
+    ::-webkit-scrollbar-thumb { background: #6c63ff; border-radius: 10px; }
+    ::-webkit-scrollbar-thumb:hover { background: #3b82f6; }
+
+    h1, h2, h3, h4, .large-stat { margin-top: 0; letter-spacing: -0.5px; }
+
+    a { text-decoration: none; }
+
+    /* Sidebar */
+    .sidebar {
+      width: 260px;
+      background: #070710;
+      border-right: 1px solid var(--border-color);
+      height: 100vh;
+      padding: 30px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      position: relative;
+    }
+    
+    .sidebar::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+      background: linear-gradient(180deg, rgba(108,99,255,0.05) 0%, transparent 100%);
+      pointer-events: none;
+    }
+
+    @keyframes pulseGlow {
+      0% { text-shadow: 0 0 10px rgba(108,99,255,0.2); }
+      50% { text-shadow: 0 0 20px rgba(108,99,255,0.6); }
+      100% { text-shadow: 0 0 10px rgba(108,99,255,0.2); }
+    }
+
+    .sidebar h2 {
+      font-size: 28px;
+      font-weight: 700;
+      background: var(--primary-grad);
+      -webkit-background-clip: text;
+      color: transparent;
+      margin-bottom: 40px;
+      animation: pulseGlow 3s infinite;
+      display: inline-block;
+      padding-left: 10px;
+    }
+
+    .sidebar a {
+      display: flex;
+      align-items: center;
+      color: var(--text-secondary);
+      font-weight: 500;
+      padding: 12px 18px;
+      margin-bottom: 8px;
+      border-radius: 20px;
+      border-left: 3px solid transparent;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+    }
+
+    .sidebar a::before {
+      content: ''; display: inline-block; width: 6px; height: 6px; border-radius: 50%;
+      background: #444466; margin-right: 12px; transition: all 0.3s;
+    }
+
+    .sidebar a:hover, .sidebar a.active {
+      background: rgba(108,99,255,0.15);
+      color: var(--text-primary);
+      border-left: 3px solid #6c63ff;
+    }
+
+    .sidebar a:hover::before, .sidebar a.active::before { background: #6c63ff; box-shadow: 0 0 8px #6c63ff; }
+    .sidebar a.active { box-shadow: inset 20px 0 30px -20px rgba(108,99,255,0.3); }
+
+    @keyframes pageLoad { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+
+    .main { flex: 1; padding: 40px; max-width: 1200px; margin: 0 auto; }
+
+    /* Stagger fade in */
+    .main > div, .main > h1, .main > button, .main > .cards > .card {
+      opacity: 0; animation: pageLoad 0.5s ease-out forwards;
+    }
+    .main > *:nth-child(1) { animation-delay: 0.1s; }
+    .main > *:nth-child(2) { animation-delay: 0.2s; }
+    .main > *:nth-child(3) { animation-delay: 0.3s; }
+    .main > *:nth-child(4) { animation-delay: 0.4s; }
+    .main > *:nth-child(5) { animation-delay: 0.5s; }
+    
+    .card, .recent, .form-box, .result, .table-box, .header, .box, .controls-box, .health-box, .role-section .cards {
+      background: var(--surface-1);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 24px;
+      position: relative;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      overflow: hidden;
+    }
+
+    .card::before, .recent::before, .form-box::before, .table-box::before, .header::before, .box::before, .controls-box::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 100%;
+      background: linear-gradient(180deg, rgba(255,255,255,0.03) 0%, transparent 100%);
+      pointer-events: none;
+    }
+
+    .card:hover, .recent:hover, .form-box:hover, .table-box:hover, .box:hover, .header:hover, .controls-box:hover {
+      transform: translateY(-4px);
+      border: 1px solid rgba(108,99,255,0.4);
+      box-shadow: 0 8px 32px rgba(108,99,255,0.2);
+    }
+
+    button {
+      background: var(--primary-grad);
+      border: none;
+      border-radius: 10px;
+      padding: 12px 28px;
+      color: #ffffff;
+      font-family: inherit;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+      box-shadow: 0 4px 20px rgba(108,99,255,0.4);
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    button:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 8px 30px rgba(108,99,255,0.6);
+    }
+
+    button:active { transform: scale(0.97); }
+
+    @keyframes shimmerSweep { 0% { transform: translateX(-100%); } 100% { transform: translateX(200%); } }
+
+    button::after {
+      content: ''; position: absolute; top: 0; left: 0; bottom: 0; width: 50%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+      transform: translateX(-100%);
+    }
+
+    button:hover::after { animation: shimmerSweep 1s ease-in-out forwards; }
+
+    .header h2 { font-size: 32px; background: var(--primary-grad); -webkit-background-clip: text; color: transparent; display: inline-block; margin: 0 10px 10px 0; font-weight: 700; }
+    .header h2::after { content: '✓'; font-size: 16px; background: #3b82f6; color: #fff; border-radius: 50%; display: inline-flex; width: 24px; height: 24px; align-items: center; justify-content: center; vertical-align: middle; margin-left: 10px; -webkit-text-fill-color: initial; }
+    #meta { display: inline-block; background: var(--surface-2); padding: 6px 14px; border-radius: 20px; font-size: 13px; font-weight: 500; border: 1px solid var(--border-color); color: var(--text-secondary); margin-bottom: 20px; }
+    .actions button:first-child { background: transparent; border: 2px solid #6c63ff; color: #6c63ff; box-shadow: none; }
+    .actions button:first-child:hover { background: rgba(108,99,255,0.1); box-shadow: inset 0 0 10px rgba(108,99,255,0.2); }
+
+    #coverage h3 { border-left: 4px solid #6c63ff; padding-left: 12px; margin-top: 10px; margin-bottom: 20px; background: linear-gradient(90deg, rgba(108,99,255,0.15) 0%, transparent 100%); display: inline-block; padding: 6px 20px 6px 12px; border-radius: 0 8px 8px 0; }
+    .bar { background: rgba(255,255,255,0.06); height: 10px; border-radius: 8px; margin: 8px 0 20px; overflow: hidden; }
+    @keyframes fillGrow { from { width: 0%; } }
+    .fill { height: 100%; border-radius: 8px; animation: fillGrow 1s ease-out; background: linear-gradient(90deg, #6c63ff, #3b82f6); }
+    .fill.missing { background: linear-gradient(90deg, #ef4444, #f59e0b); }
+
+    .role-section { margin-bottom: 40px; }
+    .role-title { display: inline-block; background: rgba(108,99,255,0.15); color: #fff; padding: 6px 16px; border-radius: 20px; font-size: 14px; font-weight: 600; margin-bottom: 20px; border: 1px solid rgba(108,99,255,0.3); box-shadow: 0 4px 15px rgba(108,99,255,0.15); }
+    .cards { display: flex; flex-wrap: wrap; gap: 20px; }
+    .card { width: 260px; text-align: left; display: flex; flex-direction: column; gap: 8px; padding: 20px; color: var(--text-secondary); font-size: 14px; }
+    .card b { font-size: 16px; color: #fff; }
+    .card:not(.empty) { position: relative; padding-left: 75px; min-height: 80px; justify-content: center; }
+    .card[class*="empty"] { padding-left: 20px; text-align: center; border: 1px dashed rgba(255,255,255,0.15); background: transparent; display: flex; align-items: center; justify-content: center; font-style: italic; }
+    .card:not(.empty)::before { content: '👤'; position: absolute; left: 20px; top: 20px; width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, #a855f7, #6366f1); display: flex; align-items: center; justify-content: center; color: white; box-shadow: 0 4px 10px rgba(108,99,255,0.3); }
+    .warning-banner { background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.3); padding: 15px; border-radius: 12px; color: #ef4444; font-weight: 500; margin-bottom: 20px; box-shadow: 0 4px 15px rgba(239,68,68,0.2); }
+  </style>
+</head>
+
+<body>
+
+<div class="sidebar">
+  <h2>Smart Splitter</h2>
+  <a href="index.html">Dashboard</a>
+  <a href="employees.html">Employees</a>
+  <a href="project.html">Create Project</a>
+  <a href="team.html">Team</a>
+  <a href="simulation.html">Simulation</a>
+</div>
+
+<div class="main">
+
+  <!-- Project Context -->
+  <div class="header">
+    <h2 id="projectName">Project: AI Dashboard</h2>
+    <p id="meta">Team Size: 0 | Generated: -</p>
+
+    <div class="actions">
+      <button onclick="generateTeam()">Reassign</button>
+      <button onclick="confirmTeam()">Confirm Team</button>
+    </div>
+  </div>
+
+  <!-- Warning -->
+  <div id="warning"></div>
+
+  <!-- Role Coverage -->
+  <div id="coverage"></div>
+
+  <!-- Team -->
+  <div id="team"></div>
+
+</div>
+
+<script>
+
+let requirements = {
+  "UI/UX": 1,
+  "Developer": 2,
+  "Testing": 1,
+  "Full Stack": 1
+};
+
+let team = [];
+
+async function generateTeam() {
+
+  const res = await fetch("http://localhost:5000/employees/generate-team", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({ requirements })
+  });
+
+  const data = await res.json();
+
+  team = data.team;
+
+  renderHeader();
+  renderWarning(data.warnings);
+  renderCoverage();
+  renderTeam();
+}
+
+function renderHeader() {
+  document.getElementById("meta").innerText =
+    `Team Size: ${team.length} | Generated: ${new Date().toLocaleString()}`;
+}
+
+function renderWarning(warnings) {
+  let html = "";
+
+  if (warnings && warnings.length > 0) {
+    html = `<div class="warning-banner">⚠ ${warnings.join("<br>")}</div>`;
+  }
+
+  document.getElementById("warning").innerHTML = html;
+}
+
+function renderCoverage() {
+  let html = "<h3>Role Coverage</h3>";
+
+  for (let role in requirements) {
+    const required = requirements[role];
+    const filled = team.filter(e => e.primary_skill === role).length;
+
+    const percent = (filled / required) * 100;
+
+    html += `
+      <div>
+        ${role}: ${filled}/${required}
+        <div class="bar">
+          <div class="fill ${filled < required ? 'missing' : ''}" style="width:${percent}%"></div>
+        </div>
+      </div>
+    `;
+  }
+
+  document.getElementById("coverage").innerHTML = html;
+}
+
+function renderTeam() {
+  let html = "";
+
+  for (let role in requirements) {
+    html += `<div class="role-section"><h3 class="role-title">${role}</h3><div class="cards">`;
+
+    const members = team.filter(e => e.primary_skill === role);
+
+    members.forEach(emp => {
+      html += `
+        <div class="card">
+          <b>${emp.name}</b><br>
+          ⭐ ${emp.rating}
+        </div>
+      `;
+    });
+
+    // empty slots
+    const missing = requirements[role] - members.length;
+    for (let i = 0; i < missing; i++) {
+      html += `<div class="card empty">Empty Slot</div>`;
+    }
+
+    html += "</div></div>";
+  }
+
+  document.getElementById("team").innerHTML = html;
+}
+
+function confirmTeam() {
+  alert("✅ Team Confirmed!");
+}
+
+// Auto load
+generateTeam();
+
+</script>
+
+</body>
+</html>
